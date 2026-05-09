@@ -6,9 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:start": "docker run -d --name tcg-postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=tcg_market_dev -p 5433:5432 postgres:15-alpine || docker start tcg-postgres",
+    "db:stop": "docker stop tcg-postgres || true",
+    "db:logs": "docker logs -f tcg-postgres",
+    "prisma:migrate": "npx prisma migrate dev --name init",
+    "prisma:generate": "npx prisma generate",
+    "prisma:seed": "node scripts/seed-prisma.js",
+    "prisma:test": "node scripts/test-prisma.js"
   },
   "dependencies": {
+    "@prisma/client": "^4.16.2",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3"
@@ -20,6 +28,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "prisma": "^4.16.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }
