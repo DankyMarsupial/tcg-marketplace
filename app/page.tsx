@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from 'next/navigation';
+import SiteHeader from './components/SiteHeader';
 
 // Use the MTG image as the default page background and render three cards
 
@@ -59,67 +60,44 @@ export default function Home() {
         }}
       />
       {/* Header + Nav: keep at top (sticky) */}
-      <div className="w-full sticky top-0 z-30 bg-opacity-90 backdrop-blur-sm">
-        <header className="w-full bg-gray-100/95 border-b border-gray-200">
-          <div className="max-w-6xl mx-auto px-6 py-6 flex items-center">
-            <h1 className="text-2xl font-bold text-gray-800">TCG Marketplace</h1>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const form = e.currentTarget as HTMLFormElement;
-                const q = (form.q as HTMLInputElement)?.value || '';
-                if (q.trim()) {
-                  // client-side navigation to search results page
-                  // eslint-disable-next-line @typescript-eslint/no-floating-promises
-                  (window as any).location.assign(`/search?q=${encodeURIComponent(q)}`);
-                }
-              }}
-              className="ml-auto flex items-center"
-              role="search"
-              aria-label="Site search"
+      <SiteHeader>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const form = e.currentTarget as HTMLFormElement;
+            const q = (form.q as HTMLInputElement)?.value || '';
+            if (q.trim()) {
+              (window as any).location.assign(`/search?q=${encodeURIComponent(q)}`);
+            }
+          }}
+          className="ml-auto flex items-center"
+          role="search"
+          aria-label="Site search"
+        >
+          <label htmlFor="header-search" className="sr-only">
+            Search cards, sets, or players
+          </label>
+          <div className="relative">
+            <input
+              id="header-search"
+              name="q"
+              type="text"
+              placeholder="search for a local card shop"
+              className="pl-3 pr-10 py-2 rounded-md w-64 sm:w-80 md:w-96 border border-gray-300 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-shadow duration-200 ease-out hover:shadow-md"
+            />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-md bg-gray-200 hover:bg-gray-300"
             >
-              <label htmlFor="header-search" className="sr-only">
-                Search cards, sets, or players
-              </label>
-              <div className="relative">
-                <input
-                  id="header-search"
-                  name="q"
-                  type="text"
-                  placeholder="search for a local card shop"
-                  className="pl-3 pr-10 py-2 rounded-md w-64 sm:w-80 md:w-96 border border-gray-300 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                />
-                <button
-                  type="submit"
-                  aria-label="Search"
-                  className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-md bg-gray-200 hover:bg-gray-300"
-                >
-                  {/* search icon */}
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1 0 6.75 6.75a7.5 7.5 0 0 0 9.9 9.9z" />
-                  </svg>
-                </button>
-              </div>
-            </form>
-
-            {/* Profile avatar + sign in button (farthest right) */}
-            <div className="ml-4 flex items-center gap-3">
-              <div className="w-10 h-10 bg-gray-300 rounded-md flex items-center justify-center overflow-hidden">
-                <img src="/profile_icon.png" alt="Profile" className="w-8 h-8" />
-              </div>
-              <button type="button" className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
-                Sign in
-              </button>
-            </div>
+              {/* search icon */}
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1 0 6.75 6.75a7.5 7.5 0 0 0 9.9 9.9z" />
+              </svg>
+            </button>
           </div>
-        </header>
-
-        {/* Nav: sample navigation under the title - opaque light grey background */}
-        <nav className="w-full bg-gray-100/95 border-t border-b border-gray-200">
-          <NavLinks />
-        </nav>
-      </div>
+        </form>
+      </SiteHeader>
 
       {/* Main: welcome message and cards; welcome container is transparent */}
   <main className="flex-1 flex flex-col items-center justify-start p-8 pt-28">
@@ -140,7 +118,7 @@ export default function Home() {
               <div className="w-full flex flex-col sm:flex-row sm:flex-wrap justify-center gap-6 items-center">
                 <div className="w-full sm:w-80 md:w-96 lg:w-[28rem] xl:w-[32rem] flex-shrink-0">
                   <a
-                    href="#"
+                    href="/mtg"
                     aria-label="Magic the Gathering"
                     onMouseEnter={() => swapBg('/mtg-alien-7qaav99u6m1xd6gt.jpg')}
                     onFocus={() => swapBg('/mtg-alien-7qaav99u6m1xd6gt.jpg')}
@@ -154,7 +132,7 @@ export default function Home() {
 
                 <div className="w-full sm:w-80 md:w-96 lg:w-[28rem] xl:w-[32rem] flex-shrink-0">
                   <a
-                    href="#"
+                    href="/yugioh"
                     aria-label="Yu-Gi-Oh"
                     onMouseEnter={() => swapBg('/yu-gi-oh-best-cards-feature.avif')}
                     onFocus={() => swapBg('/yu-gi-oh-best-cards-feature.avif')}
@@ -168,7 +146,7 @@ export default function Home() {
 
                 <div className="w-full sm:w-80 md:w-96 lg:w-[28rem] xl:w-[32rem] flex-shrink-0">
                   <a
-                    href="#"
+                    href="/pokemon"
                     aria-label="Pokemon"
                     onMouseEnter={() => swapBg('/pokemon-card-pictures-7g0mrmm3f22v4c2l.jpg')}
                     onFocus={() => swapBg('/pokemon-card-pictures-7g0mrmm3f22v4c2l.jpg')}

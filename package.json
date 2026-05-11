@@ -13,11 +13,14 @@
     "prisma:migrate": "npx prisma migrate dev --name init",
     "prisma:generate": "npx prisma generate",
     "prisma:seed": "node scripts/seed-prisma.js",
+    "create-user": "node scripts/create-user.js",
     "prisma:test": "node scripts/test-prisma.js"
   },
   "dependencies": {
     "@prisma/client": "^4.16.2",
-    "next": "16.1.6",
+    "bcryptjs": "^2.4.3",
+    "cheerio": "^1.2.0",
+    "next": "^16.2.6",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },

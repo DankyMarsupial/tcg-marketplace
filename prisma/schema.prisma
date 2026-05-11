@@ -19,10 +19,21 @@ enum Condition {
   P
 }
 
+enum AccountType {
+  BUYER
+  SELLER
+}
+
 model User {
   id        String          @id @default(cuid())
   email     String?         @unique
+  username  String?         @unique
   name      String?
+  passwordHash String?
+  accountType AccountType?  @default(BUYER)
+  ownsStore   Boolean?      @default(false)
+  storeName   String?
+  storeLocation String?
   inventory InventoryItem[]
   createdAt DateTime        @default(now())
 }

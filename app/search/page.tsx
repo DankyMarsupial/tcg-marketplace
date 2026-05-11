@@ -1,12 +1,22 @@
 "use client";
 
+export const dynamic = 'force-dynamic';
+
 import Link from 'next/link';
-import { useSearchParams, usePathname } from 'next/navigation';
+import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useScryfallSearch } from '../../src/tcg_market/useScryfallSearch';
 
 export default function SearchPage() {
-  const params = useSearchParams();
-  const q = params?.get('q') || '';
+  const [q, setQ] = useState('');
+  React.useEffect(() => {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      setQ(p.get('q') || '');
+    } catch (e) {
+      setQ('');
+    }
+  }, []);
   const { data, loading, error } = useScryfallSearch(q);
 
   return (
@@ -57,26 +67,26 @@ export default function SearchPage() {
               <div className="w-10 h-10 bg-gray-300 rounded-md flex items-center justify-center overflow-hidden">
                 <img src="/profile_icon.png" alt="Profile" className="w-8 h-8" />
               </div>
-              <button type="button" className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
+              <Link href="/signin" className="px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
                 Sign in
-              </button>
+              </Link>
             </div>
           </div>
         </header>
 
         <nav className="w-full bg-gray-100/95 border-t border-b border-gray-200">
           <div className="max-w-6xl mx-auto px-6 py-3 flex gap-6 text-sm text-gray-700">
-            {['/', '/browse', '/collections', '/about'].map((href, i) => {
+      {['/', '/browse', '/collections', '/about'].map((href, i) => {
               const labels = ['Home', 'Browse', 'Collections', 'About'];
               const pathname = usePathname();
               const isActive = pathname === href;
               return (
-                <Link key={href} href={href} className={`hover:text-gray-900 ${isActive ? 'text-gray-900 font-semibold' : ''}`}>
+        <Link key={href} href={href} className={`hover:text-gray-900 ${isActive ? 'text-gray-900 font-semibold' : ''}`}>
                   {labels[i]}
                 </Link>
               );
             })}
-            <span className="ml-auto text-xs text-gray-500">Sample nav (non-functional)</span>
+      <span className="ml-auto text-xs text-gray-700">Sample nav (non-functional)</span>
           </div>
         </nav>
       </div>
@@ -107,7 +117,7 @@ export default function SearchPage() {
                 </div>
                 <div className="mt-3">
                   <h3 className="text-lg font-semibold">{card.name}</h3>
-                  <p className="text-sm text-gray-500">{card.set_name}</p>
+                  <p className="text-sm text-gray-700">{card.set_name}</p>
                 </div>
               </a>
             ))}
