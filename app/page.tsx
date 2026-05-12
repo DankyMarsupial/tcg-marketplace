@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from 'next/navigation';
 import SiteHeader from './components/SiteHeader';
+import UnifiedSearch from './components/UnifiedSearch';
 
 // Use the MTG image as the default page background and render three cards
 
@@ -61,42 +62,7 @@ export default function Home() {
       />
       {/* Header + Nav: keep at top (sticky) */}
       <SiteHeader>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const form = e.currentTarget as HTMLFormElement;
-            const q = (form.q as HTMLInputElement)?.value || '';
-            if (q.trim()) {
-              (window as any).location.assign(`/search?q=${encodeURIComponent(q)}`);
-            }
-          }}
-          className="ml-auto flex items-center"
-          role="search"
-          aria-label="Site search"
-        >
-          <label htmlFor="header-search" className="sr-only">
-            Search cards, sets, or players
-          </label>
-          <div className="relative">
-            <input
-              id="header-search"
-              name="q"
-              type="text"
-              placeholder="search for a local card shop"
-              className="pl-3 pr-10 py-2 rounded-md w-64 sm:w-80 md:w-96 border border-gray-300 bg-white text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-shadow duration-200 ease-out hover:shadow-md"
-            />
-            <button
-              type="submit"
-              aria-label="Search"
-              className="absolute right-1 top-1/2 -translate-y-1/2 p-2 rounded-md bg-gray-200 hover:bg-gray-300"
-            >
-              {/* search icon */}
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1 0 6.75 6.75a7.5 7.5 0 0 0 9.9 9.9z" />
-              </svg>
-            </button>
-          </div>
-        </form>
+        <UnifiedSearch />
       </SiteHeader>
 
       {/* Main: welcome message and cards; welcome container is transparent */}
@@ -112,11 +78,40 @@ export default function Home() {
         </div>
 
   <div className="w-full max-w-6xl mt-[4.5rem]">
-          <div className="rounded-2xl bg-transparent shadow-2xl p-16 backdrop-blur-sm min-h-[280px]">
-            <div className="flex flex-col items-center">
-              {/* Responsive row: stacked on xs, horizontal on sm+ */}
-              <div className="w-full flex flex-col sm:flex-row sm:flex-wrap justify-center gap-6 items-center">
-                <div className="w-full sm:w-80 md:w-96 lg:w-[28rem] xl:w-[32rem] flex-shrink-0">
+          <div className="rounded-2xl bg-transparent shadow-2xl p-12 backdrop-blur-sm">
+            {/* Top row: Explore local game stores */}
+            <div className="mb-8">
+              <h3 className="text-lg text-white font-semibold uppercase tracking-wide bg-black/60 px-3 py-1 rounded-md inline-block">explore local game stores in your area</h3>
+              <div className="mt-4 w-full flex gap-6 flex-wrap justify-center">
+                {/* sample Phoenix stores */}
+                {[
+                  { slug: 'desert-game-stop', name: 'Desert Game Stop', addr: '1901 E Camelback Rd', phone: '(602) 555-0191', hours: 'Mon–Sat 10:00–19:00' },
+                  { slug: 'valley-cards-games', name: 'Valley Cards & Games', addr: '1234 N Central Ave', phone: '(602) 555-0123', hours: 'Mon–Sun 09:00–20:00' },
+                  { slug: 'phoenix-tcg', name: 'Phoenix TCG', addr: '567 W Monroe St', phone: '(602) 555-0456', hours: 'Tue–Sun 11:00–18:00' },
+                  { slug: 'downtown-card-shop', name: 'Downtown Card Shop', addr: '80 E Washington St', phone: '(602) 555-0789', hours: 'Mon–Fri 10:00–18:00' },
+                ].map((s) => (
+                  <Link key={s.slug} href={`/stores/${s.slug}`} className="w-64">
+                    <div className="block bg-white rounded-lg shadow-lg p-4 h-44 flex flex-col gap-2 transform transition-transform duration-200 ease-out hover:scale-105 hover:shadow-2xl hover:z-10 focus:outline-none focus:ring-4 focus:ring-gray-200">
+                      <div className="h-28 bg-gray-100 rounded overflow-hidden flex items-center justify-center">
+                        <img src="/file.svg" alt={s.name} className="w-24 h-24 object-contain" />
+                      </div>
+                      <div className="mt-1">
+                        <div className="font-semibold text-gray-800 truncate">{s.name}</div>
+                        <div className="text-xs text-gray-500 truncate">{s.addr}</div>
+                      </div>
+                      <div className="mt-auto text-xs text-gray-600">Phoenix, AZ</div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            <div className="border-t border-gray-200/20 pt-8">
+              <div className="mb-4">
+                <h3 className="text-lg text-white font-semibold uppercase tracking-wide bg-black/60 px-3 py-1 rounded-md inline-block">explore by card game</h3>
+              </div>
+              <div className="flex flex-row flex-wrap justify-center gap-6 items-center">
+                <div className="w-72 md:w-80 lg:w-[28rem] flex-shrink-0">
                   <a
                     href="/mtg"
                     aria-label="Magic the Gathering"
@@ -124,13 +119,13 @@ export default function Home() {
                     onFocus={() => swapBg('/mtg-alien-7qaav99u6m1xd6gt.jpg')}
                     onMouseLeave={() => swapBg('/card_shop.jpg')}
                     onBlur={() => swapBg('/card_shop.jpg')}
-                    className="block bg-white rounded-lg shadow-lg p-6 h-48 sm:h-56 md:h-64 lg:h-72 xl:h-80 flex items-center justify-center transform transition-transform duration-200 ease-out hover:scale-105 hover:shadow-2xl hover:z-10 focus:outline-none focus:ring-4 focus:ring-gray-200"
+                    className="block bg-white rounded-lg shadow-lg p-6 h-48 flex items-center justify-center transform transition-transform duration-200 ease-out hover:scale-105 hover:shadow-2xl hover:z-10 focus:outline-none focus:ring-4 focus:ring-gray-200"
                   >
                     <img src="/magic_logo.png" alt="Magic the Gathering" className="w-3/4 h-3/4 object-contain" />
                   </a>
                 </div>
 
-                <div className="w-full sm:w-80 md:w-96 lg:w-[28rem] xl:w-[32rem] flex-shrink-0">
+                <div className="w-72 md:w-80 lg:w-[28rem] flex-shrink-0">
                   <a
                     href="/yugioh"
                     aria-label="Yu-Gi-Oh"
@@ -138,13 +133,13 @@ export default function Home() {
                     onFocus={() => swapBg('/yu-gi-oh-best-cards-feature.avif')}
                     onMouseLeave={() => swapBg('/card_shop.jpg')}
                     onBlur={() => swapBg('/card_shop.jpg')}
-                    className="block bg-white rounded-lg shadow-lg p-6 h-48 sm:h-56 md:h-64 lg:h-72 xl:h-80 flex items-center justify-center transform transition-transform duration-200 ease-out hover:scale-105 hover:shadow-2xl hover:z-10 focus:outline-none focus:ring-4 focus:ring-gray-200"
+                    className="block bg-white rounded-lg shadow-lg p-6 h-48 flex items-center justify-center transform transition-transform duration-200 ease-out hover:scale-105 hover:shadow-2xl hover:z-10 focus:outline-none focus:ring-4 focus:ring-gray-200"
                   >
                     <img src="/yugioh_logo.png" alt="Yu-Gi-Oh" className="w-3/4 h-3/4 object-contain" />
                   </a>
                 </div>
 
-                <div className="w-full sm:w-80 md:w-96 lg:w-[28rem] xl:w-[32rem] flex-shrink-0">
+                <div className="w-72 md:w-80 lg:w-[28rem] flex-shrink-0">
                   <a
                     href="/pokemon"
                     aria-label="Pokemon"
@@ -152,7 +147,7 @@ export default function Home() {
                     onFocus={() => swapBg('/pokemon-card-pictures-7g0mrmm3f22v4c2l.jpg')}
                     onMouseLeave={() => swapBg('/card_shop.jpg')}
                     onBlur={() => swapBg('/card_shop.jpg')}
-                    className="block bg-white rounded-lg shadow-lg p-6 h-48 sm:h-56 md:h-64 lg:h-72 xl:h-80 flex items-center justify-center transform transition-transform duration-200 ease-out hover:scale-105 hover:shadow-2xl hover:z-10 focus:outline-none focus:ring-4 focus:ring-gray-200"
+                    className="block bg-white rounded-lg shadow-lg p-6 h-48 flex items-center justify-center transform transition-transform duration-200 ease-out hover:scale-105 hover:shadow-2xl hover:z-10 focus:outline-none focus:ring-4 focus:ring-gray-200"
                   >
                     <img src="/pokemon_logo.png" alt="Pokemon" className="w-3/4 h-3/4 object-contain" />
                   </a>

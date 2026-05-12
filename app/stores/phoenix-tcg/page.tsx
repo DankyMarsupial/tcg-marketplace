@@ -1,0 +1,17 @@
+import Link from 'next/link';
+
+export default function PhoenixTcg() {
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-4xl mx-auto p-8">
+        <h1 className="text-2xl font-bold mb-2">Phoenix TCG</h1>
+        <p className="text-sm text-gray-600">567 W Monroe St, Phoenix, AZ</p>
+        <p className="mt-4"><strong>Phone:</strong> (602) 555-0456</p>
+        <p className="mt-2"><strong>Hours:</strong> Tue–Sun 11:00–18:00</p>
+        <div className="mt-6">
+          <Link href="/" className="text-blue-600 hover:underline">← Back</Link>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { load } from 'cheerio';
+import { prisma } from '../../../src/lib/prisma';
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -64,6 +65,24 @@ export async function GET(request: Request) {
       items.push({ name, set: null, imageUrl: src, url });
       if (url) seen.add(url);
       if (items.length >= 5) break;
+    }
+
+    // Annotate items with inventory presence (best-effort lookup by name)
+    for (const it of items) {
+      try {
+        if (!it || !it.name) { it.inInventory = false; continue; }
+        const card = await prisma.card.findFirst({ where: { name: it.name } });
+        if (!card) { it.inInventory = false; continue; }
+        const inv = await prisma.inventoryItem.findFirst({ where: { cardId: card.id } });
+        if (inv) {
+          it.inInventory = true;
+          it.inventoryQuantity = inv.quantity || 1;
+        } else {
+          it.inInventory = false;
+        }
+      } catch (e) {
+        it.inInventory = false;
+      }
     }
 
     return NextResponse.json({ data: items }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
