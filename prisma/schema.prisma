@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Use an environment variable for the datasource URL so the project can
+// connect to a production-ready Postgres database. For local development
+// you can set DATABASE_URL in `prisma/.env` or set the env var in your shell.
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Native enum for card condition (supported by Postgres)
+enum Condition {
+  NM
+  EX
+  VG
+  G
+  P
+}
+
+enum AccountType {
+  BUYER
+  SELLER
+}
+
+model User {
+  id        String          @id @default(cuid())
+  email     String?         @unique
+  username  String?         @unique
+  name      String?
+  passwordHash String?
+  accountType AccountType?  @default(BUYER)
+  ownsStore   Boolean?      @default(false)
+  storeName   String?
+  storeLocation String?
+  inventory InventoryItem[]
+  createdAt DateTime        @default(now())
+}
+
+model Card {
+  id         String          @id @default(cuid())
+  scryfallId String          @unique
+  name       String
+  setName    String?
+  rarity     String?
+  imageUrl   String?
+  oracleText String?
+  releasedAt DateTime?
+  createdAt  DateTime        @default(now())
+  inventory  InventoryItem[]
+  @@index([name])
+}
+
+model InventoryItem {
+  id            String    @id @default(cuid())
+  user          User      @relation(fields: [userId], references: [id])
+  userId        String
+  card          Card      @relation(fields: [cardId], references: [id])
+  cardId        String
+  quantity      Int       @default(1)
+  condition     Condition @default(NM)
+  foil          Boolean   @default(false)
+  language      String?
+  purchasePrice Float?
+  purchasedAt   DateTime?
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt()
+
+  @@unique([userId, cardId, condition, foil, language])
+  @@index([userId])
+}
